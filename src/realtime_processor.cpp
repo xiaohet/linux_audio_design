@@ -234,6 +234,25 @@ void Processor::reset_eq() {
     update_eq();
 }
 
+SoundPreset Processor::sound_preset() const {
+    std::lock_guard<std::mutex> lock(mutex_);
+    return {eqGainsDb_, compressorThresholdDb_, compressorRatio_,
+            compressorAttackMs_, compressorReleaseMs_, compressorMakeupDb_};
+}
+
+void Processor::apply_preset(const SoundPreset& preset) {
+    preset.validate();
+    // Apply the complete preset between audio periods, never a partial EQ/comp state.
+    std::lock_guard<std::mutex> lock(mutex_);
+    eqGainsDb_ = preset.eqGainsDb;
+    compressorThresholdDb_ = preset.thresholdDb;
+    compressorRatio_ = preset.ratio;
+    compressorAttackMs_ = preset.attackMs;
+    compressorReleaseMs_ = preset.releaseMs;
+    compressorMakeupDb_ = preset.makeupDb;
+    update_eq();
+}
+
 void Processor::print_status() const {
     std::lock_guard<std::mutex> lock(mutex_);
     std::cout << "Gain: " << gain_;

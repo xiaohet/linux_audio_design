@@ -85,28 +85,66 @@ play record0000.wav
 playstop
 ```
 
-`record` captures the processed output after routing, noise suppression, EQ,
-compression, dry/wet mix, and output gain. `stop` drains the recording buffer and
+`record` defaults to capturing the processed output after routing, noise
+suppression, EQ, compression, dry/wet mix, and output gain. The browser settings
+can instead select raw input capture, before input routing or any processing;
+the recorded channels then correspond to the physical interface inputs.
+`stop` drains the recording buffer and
 finalizes a 16-bit PCM WAV at the current stream sample rate and channel count.
 The first unused name from `record0000.wav` through `record9999.wav` is selected;
-existing recordings are preserved. Files are saved in the repository's `data/`
-directory, whose absolute location is set when CMake configures the Pi build.
+existing recordings are preserved. Files default to the repository's `data/`
+directory, whose absolute location is set when CMake configures the Pi build;
+the browser settings can select a different directory on the Pi.
 Reconfigure/rebuild after moving the project to another location. Normal exit
 with `quit` or Ctrl+C also finalizes an active recording.
 
-`files` lists all `.wav` files in `data/`, including names that do not start with
+`files` lists all `.wav` files in the configured directory, including names that do not start with
 `record` and uppercase `.WAV` extensions. `play FILENAME` accepts the entire
 remaining line as the filename, so spaces need no quotation marks. Playback
-preserves the original file audio, bypasses the effects and output-gain control,
+defaults to preserving the original file audio, bypasses the effects and output-gain control,
 and mixes it with the live processed input. Summed peaks are clipped to the
 16-bit output range. Playback ends automatically; `playstop` stops it early.
+In the browser the Play triangle becomes an enabled Stop square during playback.
+Click it to stop the file while live input continues. Playback stops feeding
+new samples at the next audio period; existing device/effects buffering still
+determines the final audible latency.
 Recording and WAV playback are mutually exclusive in both terminal and browser
 controls. Stop the active operation before starting the other.
 
-The browser has a Record/Stop button, WAV selector, and Play button in a single
-card beside “Sound shaping.” above the compressor and output meter. The file
+The browser has a Record/Stop button, WAV selector, and Play/Stop button in a
+card directly above Input routing, with the same width. A preset card sits
+beside it directly above Compressor, also matching that panel's width. Both
+cards share the same row. The compact header reads
+“RASPBERRY PI · USB AUDIO · SOUND SHAPING”. The file
 list refreshes every five seconds and immediately after recording stops.
-Recording disables Play and the selector; playback disables Record and Play.
+Recording disables Play and the selector; playback disables Record and the
+selector while keeping Stop playback available.
+
+The cog icon at the top right opens recording/playback settings. Choose input
+or output recording, direct playback or playback through effects, and a recording
+directory. The circle icon starts recording, changes to a square to stop, and
+the triangle icon plays the selected WAV. Buttons have tooltips and accessible
+labels.
+
+In effects playback mode, the WAV is mixed with the routed live input before
+noise suppression, gate, EQ, compressor, dry/wet mix, and output gain. File
+channels bypass input routing, so a stereo file retains both channels unless
+noise suppression converts it to mono. Direct mode mixes the WAV after all
+processing. Neither mode mutes the live input.
+
+Use **Browse folders…** to navigate directories on the Raspberry Pi, or type
+a Pi path. Relative paths resolve from the project folder; missing directories
+are created on saving settings. That directory supplies both the WAV selector
+and terminal `files`/`play` commands. The Pi process must have permission to
+write there. Settings apply to terminal commands as well as browser controls.
+
+Click **Save settings** to apply your choices to future operations. Recording
+source, playback mode, and directory are captured when each operation starts:
+changing them never switches or moves an active recording or changes an active
+playback. The WAV list follows the newly selected directory while active audio
+continues using its original file. Cancel or Escape discards unsaved choices.
+These settings are shared by all browser clients and reset to output recording,
+direct playback, and `data/` when `realtime_audio` restarts.
 
 Playback supports mono/stereo PCM WAVs at 8, 16, 24, or 32 bits, and 32-bit IEEE
 float WAVs. Sample rates are converted to the running stream rate using linear
@@ -117,6 +155,25 @@ sample limit. Recording uses a four-second memory ring and a disk writer thread;
 disk errors, ring overflow, and the RIFF 4 GiB limit are reported instead of
 silently dropping samples. Terminal file operations run separately from the
 audio loop. A force kill or power loss cannot finalize a WAV header.
+
+### EQ and compressor presets
+
+Click **Save preset**, enter a unique name, and confirm to save the current seven
+EQ gains and compressor threshold, ratio, attack, release, and makeup gain.
+Pending slider changes are sent before saving. **Select preset** opens a list
+of available presets; select a name and click **Load preset** to apply it and
+update the browser controls. Presets apply all twelve values together between
+audio periods. Output gain, routing, dry/wet, noise suppression, and recording
+settings are not part of a preset.
+
+Presets are stored in the project's `data/presets/` directory, even when the
+recording directory is changed in Settings. The folder is created on the first
+save. Files use a versioned, readable `.preset` format with encoded filenames
+so spaces and non-ASCII display names can be restored safely. They persist
+across application restarts and are shared by all browser clients. Names can
+contain up to 80 UTF-8 bytes, with no slashes or control characters. Saving an
+existing name produces an error and preserves the original preset. Invalid or
+incomplete preset files are excluded from the picker and rejected on loading.
 
 Run the portable recording/playback tests after building:
 

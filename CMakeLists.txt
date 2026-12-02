@@ -12,6 +12,9 @@ if(BUILD_TESTING)
     target_include_directories(audio_transport_test PRIVATE include)
     target_link_libraries(audio_transport_test PRIVATE Threads::Threads)
     add_test(NAME audio_transport COMMAND audio_transport_test)
+    add_executable(sound_preset_test src/sound_preset.cpp tests/sound_preset_test.cpp)
+    target_include_directories(sound_preset_test PRIVATE include)
+    add_test(NAME sound_preset COMMAND sound_preset_test)
 endif()
 
 include_directories(
@@ -47,6 +50,7 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
         src/mcp3008.cpp
         src/pcm_device.cpp
         src/realtime_processor.cpp
+        src/sound_preset.cpp
         src/web_control_server.cpp
     )
     target_link_libraries(realtime_audio PRIVATE PkgConfig::ALSA Threads::Threads ${CMAKE_DL_LIBS})
@@ -59,6 +63,7 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
             src/audio_transport.cpp
             src/audio_config.cpp
             src/realtime_processor.cpp
+            src/sound_preset.cpp
             src/deepfilter_processor.cpp
         )
         target_link_libraries(audio_pipeline_test PRIVATE PkgConfig::ALSA Threads::Threads ${CMAKE_DL_LIBS})

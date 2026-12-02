@@ -1,6 +1,7 @@
 #pragma once
 
 #include "audio_config.h"
+#include "sound_preset.h"
 
 #include <alsa/asoundlib.h>
 
@@ -79,6 +80,8 @@ public:
     void set_noise_suppression(float value);
     void set_eq_gain_db(size_t band, float value);
     void reset_eq();
+    SoundPreset sound_preset() const;
+    void apply_preset(const SoundPreset& preset);
     void print_status() const;
     void print_signal_levels() const;
     Snapshot snapshot() const;

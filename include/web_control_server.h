@@ -30,6 +30,7 @@ private:
     unsigned int port_;
     Processor& processor_;
     AudioTransport& transport_;
+    PresetStore presets_;
     int listener_ = -1;
     std::atomic<bool> stop_{false};
     std::thread worker_;

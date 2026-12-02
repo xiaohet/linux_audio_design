@@ -45,7 +45,8 @@ std::string url_decode(const std::string& value) {
 }
 
 WebControlServer::WebControlServer(unsigned int port, Processor& processor, AudioTransport& transport)
-    : port_(port), processor_(processor), transport_(transport) {
+    : port_(port), processor_(processor), transport_(transport),
+      presets_(std::filesystem::path(DEFAULT_DATA_DIR)/"presets") {
     if(port_ == 0) return;
 
     listener_ = ::socket(AF_INET, SOCK_STREAM, 0);
@@ -109,10 +110,11 @@ footer{color:var(--muted);font-size:.82rem;margin-top:18px;text-align:center}
 .header-tools{display:flex;align-items:center;gap:8px;align-self:flex-start;margin-left:auto}.icon-button{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:8px!important;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;cursor:pointer}.icon-button svg{width:22px;height:22px;fill:currentColor}.icon-button:focus-visible,button:focus-visible{outline:2px solid var(--accent2);outline-offset:3px}#record[aria-pressed=true]{background:#ff6767}
 dialog{width:min(480px,calc(100% - 24px));max-height:90vh;overflow:auto;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:22px;box-shadow:0 20px 80px #0009}dialog::backdrop{background:#0009}dialog h2{margin:0 0 18px}dialog label{display:block;margin:14px 0 5px;font-size:.85rem;font-weight:700}dialog input[type=text]{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit}dialog select{padding:10px;font-size:.85rem}.dialog-actions,.directory-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}dialog button{padding:9px 13px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);cursor:pointer}dialog button[type=submit]{background:var(--accent);color:#111610;font-weight:750}dialog p,dialog small{font-size:.78rem;color:var(--muted)}#settingsError{color:#ff9090;min-height:1.2em}#directoryBrowser{border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:12px}#directoryLocation{overflow-wrap:anywhere;margin:4px 0 8px}#directoryEntries{display:grid;gap:5px;max-height:150px;overflow:auto}#directoryEntries button{text-align:left;overflow-wrap:anywhere}button:disabled{opacity:.45;cursor:default}
 @media(max-width:700px){main{width:min(640px,calc(100% - 12px))}.console{grid-template-columns:minmax(430px,1fr) 94px;overflow-x:auto}.top-row{grid-template-columns:minmax(230px,1.1fr) minmax(180px,.9fr)}.vertical-slider{height:155px!important}.eq-card{height:220px}.meter-stack{min-height:260px}}
+header{align-items:center;flex-wrap:nowrap}header .eyebrow{margin:0;line-height:1.5}.header-tools{align-self:center;flex-shrink:0}.top-row{grid-template-rows:auto auto}.transport,.preset-card{margin:0;max-width:none;min-width:0;min-height:100px;align-content:center}.transport{gap:7px}.transport select{width:0;min-width:70px;padding:8px 4px}.transport .icon-button{flex-shrink:0;width:36px;height:36px}.preset-card{display:flex;flex-direction:column;justify-content:center;gap:8px}.preset-actions{display:flex;gap:7px}.preset-actions button{flex:1;min-width:0;padding:10px 5px;font-size:.75rem;font-weight:750;background:var(--accent);color:#111610;border:0;border-radius:8px;cursor:pointer}.preset-card small{font-size:.68rem;margin:0;overflow-wrap:anywhere}.preset-list{height:220px}#savePresetError,#selectPresetError{color:#ff9090;min-height:1.2em}.transport small{overflow-wrap:anywhere}#play[aria-pressed=true]{background:var(--accent2)}
 </style>
 </head>
 <body><main>
-<header><div class="header-left"><div class="eyebrow">Raspberry Pi · USB Audio</div><h2>Sound shaping.</h2></div><div class="card transport" aria-label="Recording and playback"><button id="record" class="icon-button" aria-label="Start recording" title="Start recording" aria-pressed="false" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/></svg></button><select id="wavFiles" aria-label="WAV file" disabled></select><button id="play" class="icon-button" aria-label="Play selected WAV" title="Play selected WAV" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 4v16l15-8z"/></svg></button><small id="mediaStatus" role="status">Loading WAV files…</small></div><div class="header-tools"><div id="status" class="status">Connecting…</div><button id="settingsButton" class="icon-button" aria-label="Recording and playback settings" title="Settings"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 2h6l.7 3 2 .9 2.8-.9 3 5.2-2.2 2.1v2.3l2.2 2.1-3 5.2-2.8-.9-2 .9-.7 3H9l-.7-3-2-.9-2.8.9-3-5.2 2.2-2.1v-2.3L.5 10.2l3-5.2 2.8.9 2-.9z" transform="translate(1 0) scale(.92)"/><circle cx="12" cy="12" r="3.5" fill="var(--panel)"/></svg></button></div></header>
+<header><div class="eyebrow">RASPBERRY PI · USB AUDIO · SOUND SHAPING</div><div class="header-tools"><div id="status" class="status">Connecting…</div><button id="settingsButton" class="icon-button" aria-label="Recording and playback settings" title="Settings"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 2h6l.7 3 2 .9 2.8-.9 3 5.2-2.2 2.1v2.3l2.2 2.1-3 5.2-2.8-.9-2 .9-.7 3H9l-.7-3-2-.9-2.8.9-3-5.2 2.2-2.1v-2.3L.5 10.2l3-5.2 2.8.9 2-.9z" transform="translate(1 0) scale(.92)"/><circle cx="12" cy="12" r="3.5" fill="var(--panel)"/></svg></button></div></header>
 <dialog id="settingsDialog" aria-labelledby="settingsTitle">
   <form id="settingsForm">
     <h2 id="settingsTitle">Recording &amp; playback</h2>
@@ -130,8 +132,31 @@ dialog{width:min(480px,calc(100% - 24px));max-height:90vh;overflow:auto;color:va
     <div class="dialog-actions"><button id="cancelSettings" type="button">Cancel</button><button id="saveSettings" type="submit">Save settings</button></div>
   </form>
 </dialog>
+<dialog id="savePresetDialog" aria-labelledby="savePresetTitle">
+  <form id="savePresetForm">
+    <h2 id="savePresetTitle">Save sound preset</h2>
+    <p>Save all seven EQ gains and the compressor threshold, ratio, attack, release, and makeup gain.</p>
+    <label for="presetName">Preset name</label>
+    <input id="presetName" type="text" required maxlength="80" autocomplete="off" placeholder="For example: Warm vocals">
+    <small>Presets are kept in data/presets on the Pi and remain available after restart. Existing names are preserved.</small>
+    <p id="savePresetError" role="alert"></p>
+    <div class="dialog-actions"><button id="cancelSavePreset" type="button">Cancel</button><button id="confirmSavePreset" type="submit">Save preset</button></div>
+  </form>
+</dialog>
+<dialog id="selectPresetDialog" aria-labelledby="selectPresetTitle">
+  <form id="selectPresetForm">
+    <h2 id="selectPresetTitle">Select sound preset</h2>
+    <label for="presetList">Available presets</label>
+    <select id="presetList" class="preset-list" size="7" required></select>
+    <p>Loading a preset updates EQ and compressor controls immediately.</p>
+    <p id="selectPresetError" role="alert"></p>
+    <div class="dialog-actions"><button id="cancelSelectPreset" type="button">Cancel</button><button id="confirmLoadPreset" type="submit" disabled>Load preset</button></div>
+  </form>
+</dialog>
 <section class="console">
   <div class="top-row">
+  <div class="card transport" aria-label="Recording and playback"><button id="record" class="icon-button" aria-label="Start recording" title="Start recording" aria-pressed="false" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/></svg></button><select id="wavFiles" aria-label="WAV file" disabled></select><button id="play" class="icon-button" aria-label="Play selected WAV" title="Play selected WAV" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 4v16l15-8z"/></svg></button><small id="mediaStatus" role="status">Loading WAV files…</small></div>
+  <div class="card preset-card" aria-label="Sound presets"><div class="preset-actions"><button id="savePresetButton" type="button">Save preset</button><button id="selectPresetButton" type="button">Select preset</button></div><small id="presetStatus" role="status">Save and recall EQ &amp; compressor</small></div>
   <div class="card controls-card">
     <div class="routing-block">
       <span class="label">Input routing</span>
@@ -222,10 +247,11 @@ dialog{width:min(480px,calc(100% - 24px));max-height:90vh;overflow:auto;color:va
 <script>
 const $=id=>document.getElementById(id);
 let media={recording:false,playing:false},mediaPending=false,mediaActionError="";
-function showMedia(s){media=s;const label=s.recording?'Stop recording':'Start recording';$('record').innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24">'+(s.recording?'<rect x="5" y="5" width="14" height="14" rx="2"/>':'<circle cx="12" cy="12" r="7"/>')+'</svg>';$('record').title=label;$('record').setAttribute('aria-label',label);$('record').setAttribute('aria-pressed',String(!!s.recording));$('record').disabled=mediaPending||s.playing;$('play').disabled=mediaPending||s.recording||s.playing||!$('wavFiles').value;$('wavFiles').disabled=mediaPending||s.recording||s.playing;$('mediaStatus').textContent=mediaActionError||s.mediaError||(s.recording?'Recording '+(s.activeRecordInput?'input':'output')+' · '+s.mediaFile:s.playing?'Playing '+(s.activePlaybackEffects?'through effects':'direct')+' · '+s.mediaFile:'Ready · WAV playback mixes with live input')}
+function transportIcon(button,stopping,idleLabel){const label=stopping?'Stop '+(button.id==='record'?'recording':'playback'):idleLabel;button.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24">'+(stopping?'<rect x="5" y="5" width="14" height="14" rx="2"/>':button.id==='record'?'<circle cx="12" cy="12" r="7"/>':'<path d="M7 4v16l15-8z"/>')+'</svg>';button.title=label;button.setAttribute('aria-label',label);button.setAttribute('aria-pressed',String(!!stopping))}
+function showMedia(s){media=s;transportIcon($('record'),s.recording,'Start recording');transportIcon($('play'),s.playing,'Play selected WAV');$('record').disabled=mediaPending||s.playing;$('play').disabled=mediaPending||s.recording||(!s.playing&&!$('wavFiles').value);$('wavFiles').disabled=mediaPending||s.recording||s.playing;$('mediaStatus').textContent=mediaActionError||s.mediaError||(s.recording?'Recording '+(s.activeRecordInput?'input':'output')+' · '+s.mediaFile:s.playing?'Playing '+(s.activePlaybackEffects?'through effects':'direct')+' · '+s.mediaFile:'Ready · WAV playback mixes with live input')}
 async function loadFiles(){try{const r=await fetch('/api/files');if(!r.ok)throw Error('Cannot list WAV files');const names=await r.json(),selected=$('wavFiles').value;$('wavFiles').replaceChildren(...names.map(name=>new Option(name,name)));if(names.includes(selected))$('wavFiles').value=selected;showMedia(media)}catch(e){$('mediaStatus').textContent=e.message}}
 async function transport(action){mediaActionError="";mediaPending=true;showMedia(media);try{const q=new URLSearchParams({action,file:$('wavFiles').value}),r=await fetch('/api/transport?'+q),s=await r.json();if(!r.ok)throw Error(s.error);mediaPending=false;showMedia(s);await loadFiles()}catch(e){mediaPending=false;mediaActionError=e.message;showMedia(media)}}
-$('record').onclick=()=>transport(media.recording?'stop':'record');$('play').onclick=()=>transport('play');$('wavFiles').onchange=()=>showMedia(media);
+$('record').onclick=()=>transport(media.recording?'stop':'record');$('play').onclick=()=>transport(media.playing?'playstop':'play');$('wavFiles').onchange=()=>showMedia(media);
 let directoryParent='';
 $('settingsButton').onclick=async()=>{const dialog=$('settingsDialog');$('settingsError').textContent='';$('directoryBrowser').hidden=true;$('saveSettings').disabled=true;dialog.showModal();try{const r=await fetch('/api/settings');const s=await r.json();if(!r.ok)throw Error(s.error||'Cannot load settings');$('recordSource').value=s.settings.recordSource;$('playbackMode').value=s.settings.playbackMode;$('recordDirectory').value=s.settings.directory;$('saveSettings').disabled=false}catch(e){$('settingsError').textContent=e.message}};
 $('cancelSettings').onclick=()=>$('settingsDialog').close();
@@ -233,19 +259,34 @@ async function browseDirectory(path){$('settingsError').textContent='';try{const
 $('browseDirectory').onclick=()=>browseDirectory($('recordDirectory').value);$('directoryUp').onclick=()=>browseDirectory(directoryParent);
 $('settingsForm').onsubmit=async event=>{event.preventDefault();$('saveSettings').disabled=true;$('settingsError').textContent='';try{const q=new URLSearchParams({recordSource:$('recordSource').value,playbackMode:$('playbackMode').value,directory:$('recordDirectory').value}),r=await fetch('/api/settings?'+q),s=await r.json();if(!r.ok)throw Error(s.error);mediaActionError='';showMedia(s);await loadFiles();$('settingsDialog').close()}catch(e){$('settingsError').textContent=e.message}finally{$('saveSettings').disabled=false}};
 	const gain=$('gain'),dryWet=$('dryWet'),noise=$('noise'),eqGains=[0,1,2,3,4,5,6].map(i=>$('eq'+i)),compThreshold=$('compThreshold'),compRatio=$('compRatio'),compAttack=$('compAttack'),compRelease=$('compRelease'),compMakeup=$('compMakeup'),routing=$('routing'),status=$('status'),peakBar=$('peakBar'),peakValue=$('peakValue');
-let timer;
+let timer,controlRevision=0,presetBusy=false,controlRequests=0;
+let controlQueue=Promise.resolve(true);
 	function labels(){$('gainValue').textContent=(+gain.value).toFixed(1)+' dB';$('dryWetValue').textContent=Math.round(+dryWet.value)+'% wet';$('noiseValue').textContent=+noise.value===0?'Off':Math.round(+noise.value)+'%';eqGains.forEach((control,i)=>$('eq'+i+'Value').textContent=(+control.value).toFixed(1)+' dB');$('compThresholdValue').textContent=(+compThreshold.value).toFixed(1)+' dB';$('compRatioValue').textContent=(+compRatio.value).toFixed(1)+':1';$('compAttackValue').textContent=(+compAttack.value).toFixed(1)+' ms';$('compReleaseValue').textContent=Math.round(+compRelease.value)+' ms';$('compMakeupValue').textContent=(+compMakeup.value).toFixed(1)+' dB'}
 	function showPeak(linear){const db=linear>0?20*Math.log10(linear):-120,p=Math.max(0,Math.min(100,(db+60)/60*100));peakBar.style.height=p+'%';peakValue.textContent=db<=-60?'<-60dBFS':db.toFixed(1)+'dBFS';peakBar.parentElement.setAttribute('aria-valuenow',Math.max(-60,db).toFixed(1))}
 	function showDf(s){$('dfStatus').textContent=s.deepFilterAvailable?'DF '+s.deepFilterMeanMs.toFixed(2)+' ms avg · '+s.deepFilterDeadlineMisses+' late · '+s.deepFilterOutputUnderruns+' fallback periods · '+s.deepFilterStaleOutputSamples+' stale samples dropped':'DeepFilterNet unavailable'}
-async function send(){
+function send(){
   clearTimeout(timer);
+  timer=null;
 	  const values={gainDb:gain.value,dryWet:(+dryWet.value/100),noiseSuppression:(+noise.value/100),compThreshold:compThreshold.value,compRatio:compRatio.value,compAttack:compAttack.value,compRelease:compRelease.value,compMakeup:compMakeup.value,routing:routing.value};eqGains.forEach((control,i)=>values['eq'+i]=control.value);const q=new URLSearchParams(values);
-  try{const r=await fetch('/api/set?'+q);if(!r.ok)throw Error();status.textContent='Live';status.className='status online'}catch{status.textContent='Disconnected';status.className='status'}
+  controlRequests++;
+  controlQueue=controlQueue.then(async()=>{try{const r=await fetch('/api/set?'+q);if(!r.ok)throw Error();controlRevision++;status.textContent='Live';status.className='status online';return true}catch{status.textContent='Disconnected';status.className='status';return false}finally{controlRequests--}});
+  return controlQueue;
 }
-function changed(){labels();clearTimeout(timer);timer=setTimeout(send,45)}
+function showSound(s){eqGains.forEach((control,i)=>control.value=s.eqGains[i]);compThreshold.value=s.compThreshold;compRatio.value=s.compRatio;compAttack.value=s.compAttack;compRelease.value=s.compRelease;compMakeup.value=s.compMakeup;labels()}
+function presetPending(busy){presetBusy=busy;['savePresetButton','selectPresetButton','confirmSavePreset','cancelSavePreset','cancelSelectPreset'].forEach(id=>$(id).disabled=busy);$('confirmLoadPreset').disabled=busy||!$('presetList').value}
+for(const id of ['savePresetDialog','selectPresetDialog'])$(id).addEventListener('cancel',event=>{if(presetBusy)event.preventDefault()});
+$('savePresetButton').onclick=()=>{$('presetName').value='';$('savePresetError').textContent='';$('savePresetDialog').showModal()};
+$('cancelSavePreset').onclick=()=>$('savePresetDialog').close();
+$('savePresetForm').onsubmit=async event=>{event.preventDefault();presetPending(true);$('savePresetError').textContent='';try{const name=$('presetName').value.trim();if(!name)throw Error('Enter a preset name');if(!await send())throw Error('Cannot save: controls could not be updated');const r=await fetch('/api/presets/save?'+new URLSearchParams({name})),s=await r.json();if(!r.ok)throw Error(s.error);$('presetStatus').textContent='Saved · '+name;$('savePresetDialog').close()}catch(e){$('savePresetError').textContent=e.message}finally{presetPending(false)}};
+$('selectPresetButton').onclick=async()=>{$('selectPresetError').textContent='';$('presetList').replaceChildren();$('selectPresetDialog').showModal();presetPending(true);try{const r=await fetch('/api/presets');if(!r.ok)throw Error('Cannot list presets');const names=await r.json();$('presetList').replaceChildren(...names.map(name=>new Option(name,name)));if(names.length)$('presetList').selectedIndex=0;else $('selectPresetError').textContent='No presets yet. Save your current EQ and compressor first.'}catch(e){$('selectPresetError').textContent=e.message}finally{presetPending(false)}};
+$('presetList').onchange=()=>{$('confirmLoadPreset').disabled=presetBusy||!$('presetList').value};
+$('cancelSelectPreset').onclick=()=>$('selectPresetDialog').close();
+$('selectPresetForm').onsubmit=async event=>{event.preventDefault();presetPending(true);clearTimeout(timer);timer=null;controlRevision++;$('selectPresetError').textContent='';try{await controlQueue;const name=$('presetList').value;if(!name)throw Error('Select a preset');const r=await fetch('/api/presets/load?'+new URLSearchParams({name})),s=await r.json();if(!r.ok)throw Error(s.error);controlRevision++;showSound(s);$('presetStatus').textContent='Loaded · '+name;$('selectPresetDialog').close()}catch(e){$('selectPresetError').textContent=e.message}finally{presetPending(false)}};
+function changed(){controlRevision++;labels();clearTimeout(timer);timer=setTimeout(()=>{timer=null;send()},45)}
 	[gain,dryWet,noise,compThreshold,compRatio,compAttack,compRelease,compMakeup,...eqGains].forEach(x=>x.addEventListener('input',changed));routing.addEventListener('change',send);
 async function load(){
-	  try{const s=await(await fetch('/api/state')).json();gain.value=s.gainDb;dryWet.value=s.dryWet*100;noise.value=s.noiseSuppression*100;noise.disabled=!s.deepFilterAvailable;$('noiseBlock').style.opacity=s.deepFilterAvailable?'1':'.45';eqGains.forEach((control,i)=>control.value=s.eqGains[i]);compThreshold.value=s.compThreshold;compRatio.value=s.compRatio;compAttack.value=s.compAttack;compRelease.value=s.compRelease;compMakeup.value=s.compMakeup;routing.value=s.routing;showPeak(s.peak);showDf(s);$('compReduction').textContent=(-s.compReduction).toFixed(1)+' dB reduction';labels();status.textContent='Live';status.className='status online'}
+      const revision=controlRevision;
+	  try{const s=await(await fetch('/api/state')).json();gain.value=s.gainDb;dryWet.value=s.dryWet*100;noise.value=s.noiseSuppression*100;noise.disabled=!s.deepFilterAvailable;$('noiseBlock').style.opacity=s.deepFilterAvailable?'1':'.45';if(revision===controlRevision&&!presetBusy&&!timer&&!controlRequests)showSound(s);routing.value=s.routing;showPeak(s.peak);showDf(s);$('compReduction').textContent=(-s.compReduction).toFixed(1)+' dB reduction';labels();status.textContent='Live';status.className='status online'}
   catch{status.textContent='Disconnected';status.className='status'}
 }
 		async function meter(){try{const s=await(await fetch('/api/state')).json();showMedia(s);gain.value=s.gainDb;dryWet.value=s.dryWet*100;$('gainValue').textContent=(+gain.value).toFixed(1)+' dB';$('dryWetValue').textContent=Math.round(+dryWet.value)+'% wet';showPeak(s.peak);$('compReduction').textContent=(-s.compReduction).toFixed(1)+' dB reduction'}catch{$('record').disabled=true;$('play').disabled=true}}
@@ -421,6 +462,26 @@ void WebControlServer::handle(int client) {
         send_response(client, "200 OK", "text/html; charset=utf-8", page());
     } else if(target == "/api/state") {
         send_response(client, "200 OK", "application/json", state_json());
+    } else if(target == "/api/presets" || target.rfind("/api/presets/save?",0) == 0 || target.rfind("/api/presets/load?",0) == 0) {
+        try {
+            if(target == "/api/presets") {
+                std::string body="[";
+                for(const auto& name : presets_.names()) {
+                    if(body.size()>1) body+=',';
+                    body+=json_string(name);
+                }
+                send_response(client,"200 OK","application/json",body+"]");
+            } else {
+                const auto parameters=query_parameters(target);
+                const auto& name=parameters.at("name");
+                if(target.rfind("/api/presets/save?",0) == 0)
+                    presets_.save(name,processor_.sound_preset());
+                else processor_.apply_preset(presets_.load(name));
+                send_response(client,"200 OK","application/json",state_json());
+            }
+        } catch(const std::exception& error) {
+            send_response(client,"400 Bad Request","application/json","{\"error\":"+json_string(error.what())+"}");
+        }
     } else if(target == "/api/settings" || target.rfind("/api/settings?", 0) == 0 || target.rfind("/api/directories?", 0) == 0) {
         try {
             if(target.rfind("/api/directories?", 0) == 0) {
